@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StoryForge</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Source+Code+Pro:wght@400;600&family=Libre+Franklin:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a1612;
+      --ink-light: #2c2418;
+      --parchment: #f5f0e8;
+      --parchment-dark: #e8e0d0;
+      --parchment-mid: #efe8db;
+      --accent-gold: #b8860b;
+      --accent-gold-light: #d4a843;
+      --accent-gold-dim: rgba(184, 134, 11, 0.08);
+      --accent-crimson: #8b2500;
+      --accent-forest: #2d5016;
+      --text-primary: #2c2418;
+      --text-secondary: #6b5d4d;
+      --text-muted: #9a8b78;
+      --border: #d4c9b8;
+      --border-light: #e8e0d0;
+      --success: #2d6a4f;
+      --danger: #8b2500;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--parchment);
+      color: var(--text-primary);
+      font-family: 'Libre Franklin', sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ========== HEADER ========== */
+    .header {
+      background: var(--ink);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+      border-bottom: 2px solid var(--accent-gold);
+    }
+
+    .header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: var(--parchment);
+      letter-spacing: -0.5px;
+    }
+
+    .header h1 span {
+      color: var(--accent-gold-light);
+    }
+
+    .header-status {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.4;
+      }
+    }
+
+    /* ========== MAIN LAYOUT ========== */
+    .main {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* ========== SIDEBAR ========== */
+    .sidebar {
+      width: 280px;
+      background: var(--parchment-mid);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .sidebar-header {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sidebar-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .btn-new-story {
+      background: var(--accent-gold);
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      transition: background 0.2s;
+    }
+
+    .btn-new-story:hover {
+      background: var(--accent-gold-light);
+    }
+
+    .story-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+    }
+
+    .story-item {
+      padding: 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s;
+      margin-bottom: 4px;
+    }
+
+    .story-item:hover {
+      background: var(--parchment-dark);
+    }
+
+    .story-item.active {
+      background: var(--accent-gold-dim);
+      border: 1px solid rgba(184, 134, 11, 0.2);
+    }
+
+    .story-item-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .story-item-meta {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-style: italic;
+    }
+
+    /* ========== CONTENT AREA ========== */
+    .content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ========== TABS ========== */
+    .tabs {
+      display: flex;
+      background: var(--parchment-dark);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .tab {
+      padding: 10px 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+      letter-spacing: 0.5px;
+    }
+
+    .tab:hover {
+      color: var(--text-primary);
+    }
+
+    .tab.active {
+      color: var(--accent-gold);
+      border-bottom-color: var(--accent-gold);
+    }
+
+    /* ========== CHAT PANEL ========== */
+    .panel {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel.active {
+      display: flex;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .message {
+      max-width: 85%;
+      padding: 16px 20px;
+      border-radius: 12px;
+      line-height: 1.7;
+      font-size: 0.88rem;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .message-user {
+      align-self: flex-end;
+      background: var(--ink);
+      color: var(--parchment);
+      border-bottom-right-radius: 4px;
+    }
+
+    .message-ai {
+      align-self: flex-start;
+      background: white;
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+
+    .message-system {
+      align-self: center;
+      background: var(--accent-gold-dim);
+      border: 1px solid rgba(184, 134, 11, 0.15);
+      color: var(--accent-gold);
+      font-size: 0.78rem;
+      font-weight: 500;
+      text-align: center;
+      max-width: 100%;
+      border-radius: 8px;
+    }
+
+    .message-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      opacity: 0.6;
+    }
+
+    .rag-badge {
+      display: inline-block;
+      font-size: 0.65rem;
+      background: rgba(45, 80, 22, 0.1);
+      color: var(--accent-forest);
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    .chat-input-area {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+      background: white;
+      display: flex;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .chat-input {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-family: 'Libre Franklin', sans-serif;
+      font-size: 0.88rem;
+      resize: none;
+      background: var(--parchment);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 48px;
+      max-height: 150px;
+    }
+
+    .chat-input:focus {
+      outline: none;
+      border-color: var(--accent-gold);
+    }
+
+    .chat-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    .btn {
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-family: 'Libre Franklin', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-send {
+      background: var(--accent-gold);
+      color: white;
+    }
+
+    .btn-send:hover {
+      background: var(--accent-gold-light);
+    }
+
+    .btn-send:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-commit {
+      background: var(--accent-forest);
+      color: white;
+    }
+
+    .btn-commit:hover {
+      background: #3a6b1f;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+    }
+
+    /* ========== BIBLE PANEL ========== */
+    .bible-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+    }
+
+    .bible-section {
+      margin-bottom: 32px;
+    }
+
+    .bible-section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .bible-section-rule {
+      width: 40px;
+      height: 2px;
+      background: var(--accent-gold);
+      margin-bottom: 16px;
+    }
+
+    .bible-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 10px;
+      transition: border-color 0.15s;
+    }
+
+    .bible-card:hover {
+      border-color: var(--accent-gold);
+    }
+
+    .bible-card-name {
+      font-weight: 700;
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+
+    .bible-card-data {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .bible-card-source {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+      font-style: italic;
+    }
+
+    .bible-empty {
+      color: var(--text-muted);
+      font-style: italic;
+      font-size: 0.85rem;
+      padding: 12px 0;
+    }
+
+    .bible-type-tag {
+      display: inline-block;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+    }
+
+    .tag-character {
+      background: rgba(184, 134, 11, 0.1);
+      color: var(--accent-gold);
+    }
+
+    .tag-location {
+      background: rgba(45, 106, 79, 0.08);
+      color: var(--accent-forest);
+    }
+
+    .tag-event {
+      background: rgba(139, 37, 0, 0.06);
+      color: var(--accent-crimson);
+    }
+
+    .tag-relationship {
+      background: rgba(90, 60, 120, 0.08);
+      color: #5a3c78;
+    }
+
+    .tag-lore {
+      background: rgba(80, 80, 80, 0.08);
+      color: #555;
+    }
+
+    /* ========== CHAPTERS PANEL ========== */
+    .chapters-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+    }
+
+    .chapter-block {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .chapter-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border-light);
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+      background: var(--accent-gold-dim);
+    }
+
+    .scene-row {
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-light);
+      font-size: 0.82rem;
+    }
+
+    .scene-row:last-child {
+      border-bottom: none;
+    }
+
+    .scene-info {
+      color: var(--text-secondary);
+    }
+
+    .scene-status {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      padding: 2px 10px;
+      border-radius: 12px;
+    }
+
+    .status-committed {
+      background: rgba(45, 106, 79, 0.1);
+      color: var(--accent-forest);
+    }
+
+    .status-draft {
+      background: rgba(184, 134, 11, 0.1);
+      color: var(--accent-gold);
+    }
+
+    .status-revising {
+      background: rgba(139, 37, 0, 0.08);
+      color: var(--accent-crimson);
+    }
+
+    .btn-revise {
+      font-size: 0.7rem;
+      padding: 4px 10px;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-family: 'Libre Franklin', sans-serif;
+    }
+
+    .btn-revise:hover {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+    }
+
+    /* ========== CONTINUITY PANEL ========== */
+    .continuity-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+    }
+
+    .contradiction-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent-crimson);
+      border-radius: 0 10px 10px 0;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+    }
+
+    .contradiction-entity {
+      font-weight: 700;
+      color: var(--accent-crimson);
+      font-size: 0.85rem;
+    }
+
+    .contradiction-issue {
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      margin-top: 4px;
+      line-height: 1.6;
+    }
+
+    .contradiction-scenes {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .severity-badge {
+      display: inline-block;
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-left: 8px;
+    }
+
+    .severity-high {
+      background: rgba(139, 37, 0, 0.1);
+      color: var(--accent-crimson);
+    }
+
+    .severity-medium {
+      background: rgba(184, 134, 11, 0.1);
+      color: var(--accent-gold);
+    }
+
+    .severity-low {
+      background: rgba(80, 80, 80, 0.08);
+      color: #888;
+    }
+
+    /* ========== MODAL ========== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(26, 22, 18, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--parchment);
+      border-radius: 16px;
+      padding: 32px;
+      width: 500px;
+      max-width: 90vw;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border);
+    }
+
+    .modal h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      margin-bottom: 20px;
+      color: var(--text-primary);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .form-input,
+    .form-textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: 'Libre Franklin', sans-serif;
+      font-size: 0.85rem;
+      background: white;
+      color: var(--text-primary);
+    }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 80px;
+      line-height: 1.5;
+    }
+
+    .form-input:focus,
+    .form-textarea:focus {
+      outline: none;
+      border-color: var(--accent-gold);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 20px;
+    }
+
+    /* ========== COMMIT MODAL ========== */
+    .commit-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 16px 0;
+    }
+
+    .commit-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    .commit-option:hover {
+      border-color: var(--accent-gold);
+    }
+
+    .commit-option.selected {
+      border-color: var(--accent-gold);
+      background: var(--accent-gold-dim);
+    }
+
+    .commit-option input[type="radio"] {
+      accent-color: var(--accent-gold);
+    }
+
+    .commit-option-label {
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .commit-option-desc {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* ========== LOADING ========== */
+    .loading-dots {
+      display: inline-flex;
+      gap: 4px;
+      padding: 16px 20px;
+      align-self: flex-start;
+    }
+
+    .loading-dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      animation: dotPulse 1.4s infinite;
+    }
+
+    .loading-dots span:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .loading-dots span:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    @keyframes dotPulse {
+
+      0%,
+      80%,
+      100% {
+        transform: scale(0.6);
+        opacity: 0.3;
+      }
+
+      40% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    /* ========== CONTEXT BAR ========== */
+    .context-bar {
+      padding: 8px 24px;
+      background: white;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .context-crumbs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+    }
+
+    .crumb {
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .crumb-story {
+      color: var(--accent-gold);
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .crumb-sep {
+      color: var(--border);
+      font-size: 0.9rem;
+    }
+
+    .context-id {
+      font-family: 'Source Code Pro', monospace;
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      background: var(--parchment-dark);
+      padding: 2px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      user-select: all;
+    }
+
+    .context-id:hover {
+      background: var(--border-light);
+    }
+
+    /* ========== SCROLLBAR ========== */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-muted);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="header">
+    <h1>Story<span>Forge</span></h1>
+    <div class="header-status">
+      <div class="status-dot" id="statusDot"></div>
+      <span id="statusText">Connected</span>
+    </div>
+  </header>
+
+  <!-- ===== MAIN ===== -->
+  <div class="main">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <span class="sidebar-title">Stories</span>
+        <button class="btn-new-story" onclick="showCreateModal()">+ New</button>
+      </div>
+      <div class="story-list" id="storyList">
+        <div class="empty-state">No stories yet. Create one to begin.</div>
+      </div>
+    </aside>
+
+    <!-- CONTENT -->
+    <div class="content">
+      <div class="tabs" id="tabs">
+        <div class="tab active" data-tab="chat" onclick="switchTab('chat')">Chat</div>
+        <div class="tab" data-tab="bible" onclick="switchTab('bible')">Story Bible</div>
+        <div class="tab" data-tab="chapters" onclick="switchTab('chapters')">Chapters</div>
+        <div class="tab" data-tab="continuity" onclick="switchTab('continuity')">Continuity</div>
+        <div class="tab" data-tab="read" onclick="switchTab('read')">Read</div>
+      </div>
+
+      <!-- Add this right after the closing </div> of the tabs -->
+      <div class="context-bar" id="contextBar" style="display:none;">
+        <div class="context-crumbs">
+          <span class="crumb crumb-story" id="crumbStory"></span>
+          <span class="crumb-sep">›</span>
+          <span class="crumb" id="crumbChapter"></span>
+          <span class="crumb-sep">›</span>
+          <span class="crumb" id="crumbScene"></span>
+        </div>
+        <span class="context-id" id="contextId"></span>
+      </div>
+
+      <!-- CHAT PANEL -->
+      <div class="panel active" id="panel-chat">
+        <div class="chat-messages" id="chatMessages">
+          <div class="empty-state" id="chatEmpty">Select or create a story to start writing.</div>
+        </div>
+        <div class="chat-input-area">
+          <textarea class="chat-input" id="chatInput" placeholder="Describe what happens next..." rows="2"
+            onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}"></textarea>
+          <div class="btn-group">
+            <button class="btn btn-send" id="btnSend" onclick="sendChat()" disabled>Send</button>
+            <button class="btn btn-commit" id="btnCommit" onclick="showCommitModal()" disabled>Commit</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BIBLE PANEL -->
+      <div class="panel" id="panel-bible">
+        <div class="bible-content" id="bibleContent">
+          <div class="empty-state">Commit scenes to build your story bible.</div>
+        </div>
+      </div>
+
+      <!-- CHAPTERS PANEL -->
+      <div class="panel" id="panel-chapters">
+        <div class="chapters-content" id="chaptersContent">
+          <div class="empty-state">Create a story to see chapters here.</div>
+        </div>
+      </div>
+
+      <!-- CONTINUITY PANEL -->
+      <div class="panel" id="panel-continuity">
+        <div class="continuity-content" id="continuityContent">
+          <div style="text-align:center; padding: 40px;">
+            <button class="btn btn-send" onclick="runContinuityCheck()" id="btnContinuity" disabled>Run Continuity
+              Check</button>
+            <p style="margin-top: 12px; font-size: 0.82rem; color: var(--text-muted);">Scans all committed scenes for
+              contradictions.</p>
+            <div id="continuityResults"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- READ PANEL -->
+      <div class="panel" id="panel-read">
+        <div class="bible-content" id="readContent">
+          <div class="empty-state">Select a story to read.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CREATE STORY MODAL ===== -->
+  <div class="modal-overlay" id="createModal">
+    <div class="modal">
+      <h2>Begin a New Story</h2>
+      <div class="form-group">
+        <label class="form-label">Title</label>
+        <input class="form-input" id="newTitle" placeholder="The Fractured Crown">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Genre</label>
+        <input class="form-input" id="newGenre" placeholder="dark fantasy">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tone</label>
+        <input class="form-input" id="newTone" placeholder="atmospheric, gritty">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Setting</label>
+        <input class="form-input" id="newSetting" placeholder="A medieval kingdom where magic is outlawed">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Opening Prompt</label>
+        <textarea class="form-textarea" id="newPrompt" placeholder="Begin the story with..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="hideCreateModal()">Cancel</button>
+        <button class="btn btn-send" onclick="createStory()">Create Story</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== COMMIT MODAL ===== -->
+  <div class="modal-overlay" id="commitModal">
+    <div class="modal">
+      <h2>Commit Scene</h2>
+      <p style="font-size:0.85rem; color: var(--text-muted); margin-bottom: 16px;">
+        Save the current scene and auto-extract characters, locations, and events into your story bible.
+      </p>
+      <div class="commit-options">
+        <label class="commit-option selected" onclick="selectCommitOption(this, 'stay')">
+          <input type="radio" name="commitOption" value="stay" checked>
+          <div>
+            <div class="commit-option-label">Stay in current scene</div>
+            <div class="commit-option-desc">Keep working on this scene</div>
+          </div>
+        </label>
+        <label class="commit-option" onclick="selectCommitOption(this, 'newScene')">
+          <input type="radio" name="commitOption" value="newScene">
+          <div>
+            <div class="commit-option-label">Start new scene</div>
+            <div class="commit-option-desc">Continue in the same chapter</div>
+          </div>
+        </label>
+        <label class="commit-option" onclick="selectCommitOption(this, 'newChapter')">
+          <input type="radio" name="commitOption" value="newChapter">
+          <div>
+            <div class="commit-option-label">Start new chapter</div>
+            <div class="commit-option-desc">Begin a new chapter (clears chat, RAG provides context)</div>
+          </div>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="hideCommitModal()">Cancel</button>
+        <button class="btn btn-commit" onclick="commitScene()">Commit</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = 'http://localhost:8080/api';
+    let currentStoryId = null;
+    let commitOption = 'stay';
+
+    // ==================== API HELPERS ====================
+
+    async function apiFetch(path, opts = {}) {
+      try {
+        const res = await fetch(API + path, {
+          headers: { 'Content-Type': 'application/json', ...opts.headers },
+          ...opts,
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({ message: res.statusText }));
+          throw new Error(err.message || res.statusText);
+        }
+        return await res.json();
+      } catch (e) {
+        if (e.message.includes('Failed to fetch')) {
+          setStatus(false);
+          throw new Error('Cannot connect to server. Is the Spring Boot app running?');
+        }
+        throw e;
+      }
+    }
+
+    function setStatus(connected) {
+      const dot = document.getElementById('statusDot');
+      const text = document.getElementById('statusText');
+      dot.style.background = connected ? 'var(--success)' : 'var(--danger)';
+      text.textContent = connected ? 'Connected' : 'Disconnected';
+    }
+
+    // ==================== STORIES ====================
+
+    async function loadStories() {
+      try {
+        const stories = await apiFetch('/stories');
+        setStatus(true);
+        const list = document.getElementById('storyList');
+        if (stories.length === 0) {
+          list.innerHTML = '<div class="empty-state">No stories yet. Create one to begin.</div>';
+          return;
+        }
+        list.innerHTML = stories.map(s => `
+      <div class="story-item ${s.storyId === currentStoryId ? 'active' : ''}"
+           onclick="selectStory('${s.storyId}')">
+        <div class="story-item-title">${esc(s.title)}</div>
+        <div class="story-item-meta">${esc(s.genre || '')} · ${s.totalChapters} chapter${s.totalChapters !== 1 ? 's' : ''}</div>
+        <div class="story-item-id" style="font-family:'Source Code Pro',monospace;font-size:0.6rem;color:var(--text-muted);margin-top:3px;word-break:break-all;opacity:0.7;">${s.storyId}</div>
+      </div>
+    `).join('');
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    async function selectStory(id) {
+      currentStoryId = id;
+      document.getElementById('btnSend').disabled = false;
+      document.getElementById('btnCommit').disabled = false;
+      document.getElementById('btnContinuity').disabled = false;
+      loadStories();
+      document.getElementById('chatMessages').innerHTML = '';
+      addSystemMessage('Story loaded. Continue writing or start a new scene.');
+      switchTab('chat');
+      try {
+        const story = await apiFetch(`/stories/${id}`);
+        updateContextBar(story.title, story.totalChapters, null, id);
+      } catch (e) {}
+    }
+
+    function showCreateModal() { document.getElementById('createModal').classList.add('show'); }
+    function hideCreateModal() { document.getElementById('createModal').classList.remove('show'); }
+
+    async function createStory() {
+      const title = document.getElementById('newTitle').value.trim();
+      const prompt = document.getElementById('newPrompt').value.trim();
+      if (!title || !prompt) { alert('Title and opening prompt are required.'); return; }
+
+      hideCreateModal();
+      document.getElementById('chatMessages').innerHTML = '';
+      addSystemMessage('Creating story: ' + title + '...');
+      showLoading();
+
+      try {
+        const data = await apiFetch('/stories', {
+          method: 'POST',
+          body: JSON.stringify({
+            title,
+            genre: document.getElementById('newGenre').value.trim(),
+            tone: document.getElementById('newTone').value.trim(),
+            setting: document.getElementById('newSetting').value.trim(),
+            initialPrompt: prompt,
+          }),
+        });
+
+        // Get the story ID from the list
+        const stories = await apiFetch('/stories');
+        currentStoryId = stories[stories.length - 1].storyId;
+
+        removeLoading();
+        addUserMessage(prompt);
+        addAIMessage(data.content, data.ragContextUsed);
+        addSystemMessage(`Ch${data.chapterNumber}.S${data.sceneNumber} — ${data.status}`);
+
+        document.getElementById('btnSend').disabled = false;
+        document.getElementById('btnCommit').disabled = false;
+        document.getElementById('btnContinuity').disabled = false;
+        loadStories();
+        updateContextBar(title, 1, 1, currentStoryId);
+        // Clear form
+        ['newTitle', 'newGenre', 'newTone', 'newSetting', 'newPrompt'].forEach(id => document.getElementById(id).value = '');
+      } catch (e) {
+        removeLoading();
+        addSystemMessage('Error: ' + e.message);
+      }
+    }
+
+    // ==================== CHAT ====================
+
+    async function sendChat() {
+      if (!currentStoryId) return;
+      const input = document.getElementById('chatInput');
+      const msg = input.value.trim();
+      if (!msg) return;
+
+      input.value = '';
+      addUserMessage(msg);
+      showLoading();
+      document.getElementById('btnSend').disabled = true;
+
+      try {
+        const data = await apiFetch(`/stories/${currentStoryId}/chat`, {
+          method: 'POST',
+          body: JSON.stringify({ message: msg }),
+        });
+        removeLoading();
+        addAIMessage(data.content, data.ragContextUsed);
+        updateContextBar(null, data.chapterNumber, data.sceneNumber, currentStoryId);
+
+      } catch (e) {
+        removeLoading();
+        addSystemMessage('Error: ' + e.message);
+      }
+      document.getElementById('btnSend').disabled = false;
+    }
+
+    // ==================== COMMIT ====================
+
+    function showCommitModal() { document.getElementById('commitModal').classList.add('show'); }
+    function hideCommitModal() { document.getElementById('commitModal').classList.remove('show'); }
+
+    function selectCommitOption(el, value) {
+      document.querySelectorAll('.commit-option').forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected');
+      commitOption = value;
+    }
+
+    async function commitScene() {
+      if (!currentStoryId) return;
+      hideCommitModal();
+      addSystemMessage('Committing scene & extracting story data...');
+      showLoading();
+
+      try {
+        const body = {
+          startNewScene: commitOption === 'newScene',
+          startNewChapter: commitOption === 'newChapter',
+        };
+        const data = await apiFetch(`/stories/${currentStoryId}/commit`, {
+          method: 'POST',
+          body: JSON.stringify(body),
+        });
+        removeLoading();
+
+        let summaryParts = [];
+        if (data.extractionSummary) {
+          for (const [key, val] of Object.entries(data.extractionSummary)) {
+            summaryParts.push(`${val} ${key}`);
+          }
+        }
+        const summaryText = summaryParts.length > 0 ? ' · Extracted: ' + summaryParts.join(', ') : '';
+        addSystemMessage(`✓ Committed v${data.version}${summaryText}`);
+
+        if (commitOption === 'newChapter') {
+          addSystemMessage('New chapter started. RAG will provide context from previous chapters.');
+        } else if (commitOption === 'newScene') {
+          addSystemMessage('New scene started.');
+        }
+
+        loadStories();
+      } catch (e) {
+        removeLoading();
+        addSystemMessage('Error: ' + e.message);
+      }
+    }
+
+    // ==================== BIBLE ====================
+
+    async function loadBible() {
+      if (!currentStoryId) return;
+      const el = document.getElementById('bibleContent');
+      el.innerHTML = '<div class="empty-state">Loading story bible...</div>';
+
+      try {
+        const data = await apiFetch(`/stories/${currentStoryId}/bible`);
+        let html = `<h2 style="font-family:'Playfair Display',serif; margin-bottom:24px;">${esc(data.storyTitle)}</h2>`;
+        html += renderBibleSection('Characters', 'character', data.characters);
+        html += renderBibleSection('Locations', 'location', data.locations);
+        html += renderBibleSection('Events', 'event', data.events);
+        html += renderBibleSection('Relationships', 'relationship', data.relationships);
+        html += renderBibleSection('Lore', 'lore', data.lore);
+        el.innerHTML = html || '<div class="empty-state">No extractions yet. Commit a scene first.</div>';
+      } catch (e) {
+        el.innerHTML = `<div class="empty-state">Error: ${esc(e.message)}</div>`;
+      }
+    }
+
+function renderBibleSection(title, type, items) {
+      if (!items || items.length === 0) return '';
+      let html = '<div class="bible-section">' +
+        '<div class="bible-section-title">' + title + '</div>' +
+        '<div class="bible-section-rule"></div>';
+      for (const item of items) {
+        let displayData = '';
+        try {
+          const parsed = JSON.parse(item.data);
+          if (typeof parsed === 'object' && parsed !== null) {
+            var parts = [];
+            for (var key in parsed) {
+              if (key === 'name') continue;
+              var val = parsed[key];
+              if (val && String(val).trim() !== '') {
+                parts.push('<div style="margin-bottom:4px;"><strong style="color:var(--text-primary);text-transform:capitalize;">' + esc(key) + ':</strong> ' + esc(String(val)) + '</div>');
+              }
+            }
+            displayData = parts.join('');
+          }
+          if (!displayData) displayData = '<em style="color:var(--text-muted)">No details extracted yet</em>';
+        } catch (e) {
+          displayData = esc(item.data);
+        }
+        html += '<div class="bible-card">' +
+          '<span class="bible-type-tag tag-' + type + '">' + type + '</span>' +
+          '<div class="bible-card-name">' + esc(item.name) + '</div>' +
+          '<div class="bible-card-data">' + displayData + '</div>' +
+          '<div class="bible-card-source">Source: ' + esc(item.sourceScene) + '</div>' +
+          '</div>';
+      }
+      html += '</div>';
+      return html;
+    }
+    // ==================== CHAPTERS ====================
+
+    async function loadChapters() {
+      if (!currentStoryId) return;
+      const el = document.getElementById('chaptersContent');
+      el.innerHTML = '<div class="empty-state">Loading chapters...</div>';
+
+      try {
+        const chapters = await apiFetch(`/stories/${currentStoryId}/chapters`);
+        if (chapters.length === 0) {
+          el.innerHTML = '<div class="empty-state">No chapters yet.</div>';
+          return;
+        }
+
+        let html = '';
+        for (const ch of chapters) {
+          html += `<div class="chapter-block">
+        <div class="chapter-header">${esc(ch.title || 'Chapter ' + ch.chapterNumber)}</div>`;
+
+          try {
+            const scenes = await apiFetch(`/chapters/${ch.id}/scenes`);
+            for (const sc of scenes) {
+              const statusClass = sc.status.toLowerCase();
+              html += `<div class="scene-row">
+            <span class="scene-info">Scene ${sc.sceneNumber} · v${sc.activeVersion} (${sc.totalVersions} version${sc.totalVersions !== 1 ? 's' : ''})</span>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="scene-status status-${statusClass}">${sc.status}</span>
+              ${sc.status === 'COMMITTED' ? `<button class="btn-revise" onclick="startRevision('${sc.id}')">Revise</button>` : ''}
+            </div>
+          </div>`;
+            }
+          } catch { html += '<div class="scene-row"><span class="scene-info">Could not load scenes</span></div>'; }
+
+          html += '</div>';
+        }
+        el.innerHTML = html;
+      } catch (e) {
+        el.innerHTML = `<div class="empty-state">Error: ${esc(e.message)}</div>`;
+      }
+    }
+
+    async function startRevision(sceneId) {
+      try {
+        const data = await apiFetch(`/scenes/${sceneId}/revise`, { method: 'POST' });
+        switchTab('chat');
+        addSystemMessage('Revising scene (current v' + data.currentVersion + '). Chat to make changes, then commit.');
+        addAIMessage(data.content, 0);
+      } catch (e) {
+        alert('Error: ' + e.message);
+      }
+    }
+
+    // ==================== CONTINUITY ====================
+
+    async function runContinuityCheck() {
+      if (!currentStoryId) return;
+      const el = document.getElementById('continuityResults');
+      el.innerHTML = '<div style="margin-top:24px;"><div class="loading-dots"><span></span><span></span><span></span></div><p style="color:var(--text-muted);font-size:0.82rem;">Analyzing story for contradictions...</p></div>';
+
+      try {
+        const data = await apiFetch(`/stories/${currentStoryId}/continuity-check`, {
+          method: 'POST',
+          body: JSON.stringify({}),
+        });
+
+        const contradictions = data.contradictions || [];
+        if (contradictions.length === 0) {
+          el.innerHTML = `<div style="margin-top:24px;padding:20px;background:rgba(45,106,79,0.06);border:1px solid rgba(45,106,79,0.15);border-radius:10px;">
+        <span style="color:var(--accent-forest);font-weight:600;">✓ No contradictions found</span>
+        <p style="color:var(--text-muted);font-size:0.82rem;margin-top:4px;">Checked ${data.totalChecked} extractions across all committed scenes.</p>
+      </div>`;
+          return;
+        }
+
+        let html = `<div style="margin-top:24px;text-align:left;">
+      <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:16px;">Found ${contradictions.length} issue${contradictions.length !== 1 ? 's' : ''} across ${data.totalChecked} extractions.</p>`;
+        for (const c of contradictions) {
+          const sevClass = (c.severity || 'medium').toLowerCase();
+          html += `<div class="contradiction-card">
+        <div class="contradiction-entity">${esc(c.entity)} <span class="severity-badge severity-${sevClass}">${c.severity || 'medium'}</span></div>
+        <div class="contradiction-issue">${esc(c.issue)}</div>
+        <div class="contradiction-scenes">Scenes: ${(c.scenes || []).join(', ')}</div>
+      </div>`;
+        }
+        html += '</div>';
+        el.innerHTML = html;
+      } catch (e) {
+        el.innerHTML = `<div style="margin-top:24px;color:var(--accent-crimson);">Error: ${esc(e.message)}</div>`;
+      }
+    }
+
+    // ==================== UI HELPERS ====================
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tab));
+      if (tab === 'bible') loadBible();
+      if (tab === 'chapters') loadChapters();
+      if (tab === 'read') loadRead();
+    }
+
+    async function loadRead() {
+      if (!currentStoryId) return;
+      var el = document.getElementById('readContent');
+      el.innerHTML = '<div class="empty-state">Loading story...</div>';
+      try {
+        var data = await apiFetch('/stories/' + currentStoryId + '/read');
+        var html = '<h2 style="font-family:Playfair Display,serif;margin-bottom:8px;">' + esc(data.title) + '</h2>' +
+          '<p style="color:var(--text-muted);margin-bottom:32px;font-size:0.85rem;">' + esc(data.genre || '') + ' &middot; ' + data.totalChapters + ' chapters</p>';
+        var chapters = data.chapters || [];
+        for (var ci = 0; ci < chapters.length; ci++) {
+          var ch = chapters[ci];
+          html += '<div style="margin-bottom:40px;">' +
+            '<h3 style="font-family:Playfair Display,serif;font-size:1.2rem;color:var(--accent-gold);margin-bottom:16px;">' + esc(ch.title) + '</h3>';
+          var scenes = ch.scenes || [];
+          for (var si = 0; si < scenes.length; si++) {
+            var sc = scenes[si];
+            var statusColor = sc.status === 'COMMITTED' ? 'var(--accent-forest)' : 'var(--accent-gold)';
+            html += '<div style="margin-bottom:24px;">' +
+              '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">' +
+              '<span style="font-size:0.75rem;font-weight:600;color:var(--text-muted);">Scene ' + sc.sceneNumber + ' &middot; v' + sc.version + '</span>' +
+              '<span style="font-size:0.62rem;font-weight:700;padding:2px 8px;border-radius:12px;background:rgba(45,106,79,0.08);color:' + statusColor + ';">' + sc.status + '</span>' +
+              '</div>' +
+              '<div style="background:white;border:1px solid var(--border);border-radius:10px;padding:20px 24px;line-height:1.9;color:var(--text-secondary);font-size:0.9rem;white-space:pre-wrap;">' + esc(sc.content) + '</div>' +
+              '</div>';
+          }
+          html += '</div>';
+        }
+        el.innerHTML = html;
+      } catch (e) {
+        el.innerHTML = '<div class="empty-state">Error: ' + esc(e.message) + '</div>';
+      }
+    }
+
+    function addUserMessage(text) {
+      const el = document.getElementById('chatMessages');
+      document.getElementById('chatEmpty')?.remove();
+      el.insertAdjacentHTML('beforeend', `
+    <div class="message message-user">
+      <div class="message-label">You</div>
+      ${esc(text).replace(/\n/g, '<br>')}
+    </div>`);
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function addAIMessage(text, ragCount) {
+      const el = document.getElementById('chatMessages');
+      const ragBadge = ragCount > 0 ? `<div class="rag-badge">📚 ${ragCount} context${ragCount !== 1 ? 's' : ''} retrieved</div>` : '';
+      el.insertAdjacentHTML('beforeend', `
+    <div class="message message-ai">
+      <div class="message-label">StoryForge</div>
+      ${esc(text).replace(/\n/g, '<br>')}
+      ${ragBadge}
+    </div>`);
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function addSystemMessage(text) {
+      const el = document.getElementById('chatMessages');
+      document.getElementById('chatEmpty')?.remove();
+      el.insertAdjacentHTML('beforeend', `<div class="message message-system">${esc(text)}</div>`);
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function showLoading() {
+      const el = document.getElementById('chatMessages');
+      el.insertAdjacentHTML('beforeend', '<div class="loading-dots" id="loadingDots"><span></span><span></span><span></span></div>');
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function removeLoading() {
+      document.getElementById('loadingDots')?.remove();
+    }
+
+    function esc(str) {
+      if (!str) return '';
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    let currentStoryTitle = '';
+    function updateContextBar(storyTitle, chapter, scene, storyId) {
+      const bar = document.getElementById('contextBar');
+      bar.style.display = 'flex';
+      if (storyTitle) currentStoryTitle = storyTitle;
+      document.getElementById('crumbStory').textContent = currentStoryTitle || 'Untitled';
+      document.getElementById('crumbChapter').textContent = chapter ? 'Ch ' + chapter : '—';
+      document.getElementById('crumbScene').textContent = scene ? 'Scene ' + scene : '—';
+      const idEl = document.getElementById('contextId');
+      idEl.textContent = storyId || '';
+      idEl.title = 'Click to copy full ID';
+      idEl.onclick = () => {
+        if (storyId) {
+          navigator.clipboard.writeText(storyId);
+          idEl.textContent = 'Copied!';
+          setTimeout(() => { idEl.textContent = storyId; }, 1200);
+        }
+      };
+    }
+
+    // ==================== INIT ====================
+    loadStories();
+  </script>
+
+</body>
+
+</html>
